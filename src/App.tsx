@@ -9,6 +9,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import ErrorBoundary from './components/ErrorBoundary';
 import PageTransition from './components/PageTransition';
+import { BetaUiProvider, useBetaUi } from './context/BetaUiContext';
 
 function AppRoutes() {
   const location = useLocation();
@@ -26,23 +27,33 @@ function AppRoutes() {
   );
 }
 
+function AppShell() {
+  const { isBeta } = useBetaUi();
+
+  return (
+    <div className={`app-container${isBeta ? ' app-container-beta' : ''}`} data-ui={isBeta ? 'beta' : 'classic'}>
+      <a href="#main-content" className="skip-to-content">
+        Skip to main content
+      </a>
+      <Header />
+      <main id="main-content" className="main-content">
+        <ErrorBoundary>
+          <AppRoutes />
+        </ErrorBoundary>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
 function App() {
   return (
     <HelmetProvider>
-      <Router>
-        <div className="app-container">
-          <a href="#main-content" className="skip-to-content">
-            Skip to main content
-          </a>
-          <Header />
-          <main id="main-content" className="main-content">
-            <ErrorBoundary>
-              <AppRoutes />
-            </ErrorBoundary>
-          </main>
-          <Footer />
-        </div>
-      </Router>
+      <BetaUiProvider>
+        <Router>
+          <AppShell />
+        </Router>
+      </BetaUiProvider>
     </HelmetProvider>
   );
 }

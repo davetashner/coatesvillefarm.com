@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import SeasonalLogo from './SeasonalLogo';
+import { SparkleIcon } from './BetaIcons';
+import { useBetaUi } from '../context/BetaUiContext';
 import '../styles/layout.css';
 
 const NAV_ITEMS = [
@@ -16,6 +18,7 @@ export default function Header() {
   const location = useLocation();
   const navRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const { isBeta, toggleBeta } = useBetaUi();
 
   useEffect(() => {
     const handleResize = () => {
@@ -39,7 +42,6 @@ export default function Header() {
     const firstElement = focusableElements[0];
     const lastElement = focusableElements[focusableElements.length - 1];
 
-    // Focus first nav link when menu opens
     firstElement?.focus();
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -65,12 +67,102 @@ export default function Header() {
   }, [menuOpen, isMobile]);
 
   const toggleMenu = useCallback(() => setMenuOpen((prev) => !prev), []);
+  const isActive = (path: string) => location.pathname === path;
+
+  if (isBeta) {
+    return (
+      <header className="beta-header">
+        <nav className="beta-navbar" aria-label="Main navigation">
+          <Link to="/" className="beta-brand" onClick={() => setMenuOpen(false)}>
+            <SeasonalLogo className="beta-brand-logo" />
+            <span className="beta-brand-text">
+              <span className="beta-brand-name">Coatesville Farm</span>
+              <span className="beta-brand-sub">Beaverdam · Virginia</span>
+            </span>
+          </Link>
+
+          {!isMobile && (
+            <div ref={navRef} id="nav-menu" className="beta-nav-links">
+              {NAV_ITEMS.map(({ path, label }) => (
+                <Link
+                  key={path}
+                  to={path}
+                  className={`beta-nav-link ${isActive(path) ? 'active' : ''}`}
+                  aria-current={isActive(path) ? 'page' : undefined}
+                >
+                  {label}
+                </Link>
+              ))}
+            </div>
+          )}
+
+          <div className="beta-nav-actions">
+            <button
+              type="button"
+              className="beta-mode-pill"
+              onClick={toggleBeta}
+              aria-pressed="true"
+              aria-label="Exit Beta UI and return to Classic UI"
+            >
+              <span className="beta-mode-dot" aria-hidden="true" />
+              <span>Beta UI</span>
+              <span aria-hidden="true">·</span>
+              <span>Exit</span>
+            </button>
+
+            {isMobile && (
+              <button
+                ref={menuButtonRef}
+                type="button"
+                className="beta-menu-toggle"
+                onClick={toggleMenu}
+                aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+                aria-expanded={menuOpen}
+                aria-controls="nav-menu"
+              >
+                {menuOpen ? (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                    <line x1="6" y1="18" x2="18" y2="6" />
+                  </svg>
+                ) : (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <line x1="3" y1="12" x2="21" y2="12" />
+                    <line x1="3" y1="18" x2="21" y2="18" />
+                  </svg>
+                )}
+              </button>
+            )}
+          </div>
+        </nav>
+
+        {isMobile && (
+          <div
+            ref={navRef}
+            id="nav-menu"
+            className={`beta-mobile-drawer ${menuOpen ? 'mobile-visible' : 'mobile-hidden'}`}
+          >
+            {NAV_ITEMS.map(({ path, label }) => (
+              <Link
+                key={path}
+                to={path}
+                className={`beta-nav-link ${isActive(path) ? 'active' : ''}`}
+                aria-current={isActive(path) ? 'page' : undefined}
+                onClick={() => setMenuOpen(false)}
+              >
+                {label}
+              </Link>
+            ))}
+          </div>
+        )}
+      </header>
+    );
+  }
 
   const navLinksClass = isMobile
     ? `navbar-links ${menuOpen ? 'mobile-visible' : 'mobile-hidden'}`
     : 'navbar-links';
-
-  const isActive = (path: string) => location.pathname === path;
 
   return (
     <header>
@@ -80,27 +172,40 @@ export default function Header() {
         </Link>
 
         {isMobile && (
-          <button
-            ref={menuButtonRef}
-            className="menu-toggle"
-            onClick={toggleMenu}
-            aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
-            aria-expanded={menuOpen}
-            aria-controls="nav-menu"
-          >
-            {menuOpen ? (
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <line x1="6" y1="6" x2="18" y2="18" />
-                <line x1="6" y1="18" x2="18" y2="6" />
-              </svg>
-            ) : (
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <line x1="3" y1="12" x2="21" y2="12" />
-                <line x1="3" y1="18" x2="21" y2="18" />
-              </svg>
-            )}
-          </button>
+          <div className="navbar-mobile-actions">
+            <button
+              type="button"
+              className="beta-toggle-classic"
+              onClick={toggleBeta}
+              aria-pressed="false"
+              aria-label="Try Beta UI"
+            >
+              <SparkleIcon size={14} />
+              <span>Beta UI</span>
+            </button>
+            <button
+              ref={menuButtonRef}
+              type="button"
+              className="menu-toggle"
+              onClick={toggleMenu}
+              aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+              aria-expanded={menuOpen}
+              aria-controls="nav-menu"
+            >
+              {menuOpen ? (
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                  <line x1="6" y1="18" x2="18" y2="6" />
+                </svg>
+              ) : (
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <line x1="3" y1="12" x2="21" y2="12" />
+                  <line x1="3" y1="18" x2="21" y2="18" />
+                </svg>
+              )}
+            </button>
+          </div>
         )}
 
         <div ref={navRef} id="nav-menu" className={navLinksClass}>
@@ -116,6 +221,20 @@ export default function Header() {
             </Link>
           ))}
         </div>
+
+        {!isMobile && (
+          <button
+            type="button"
+            className="beta-toggle-classic"
+            onClick={toggleBeta}
+            aria-pressed="false"
+            aria-label="Try Beta UI"
+          >
+            <SparkleIcon size={15} />
+            <span>Beta UI</span>
+            <span className="beta-toggle-badge">New</span>
+          </button>
+        )}
       </nav>
     </header>
   );

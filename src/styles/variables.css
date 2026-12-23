@@ -46,4 +46,38 @@
   --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
   --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.15);
   --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.2);
+
+  /* Beta UI Design Tokens — Piedmont Heritage Editorial */
+  --beta-canvas: #f6f2e8;
+  --beta-canvas-alt: #ede6d6;
+  --beta-surface: #fbf9f3;
+  --beta-surface-elevated: #ffffff;
+  --beta-pine: #15291e;
+  --beta-pine-mid: #214030;
+  --beta-pine-soft: #2e5640;
+  --beta-navy: #0e2234;
+  --beta-gold: #c69036;
+  --beta-gold-light: #e7c67e;
+  --beta-gold-soft: rgba(198, 144, 54, 0.14);
+  --beta-terracotta: #b45a2b;
+  --beta-ink: #17231c;
+  --beta-ink-muted: #4b5a50;
+  --beta-ink-subtle: #6b7a70;
+  --beta-border: rgba(21, 41, 30, 0.11);
+  --beta-border-strong: rgba(21, 41, 30, 0.22);
+  --beta-glass: rgba(246, 242, 232, 0.82);
+  --beta-glass-dark: rgba(17, 34, 25, 0.72);
+
+  --beta-font-display: 'Fraunces', Georgia, serif;
+  --beta-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --beta-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --beta-radius-sm: 0.625rem;
+  --beta-radius-md: 1.125rem;
+  --beta-radius-lg: 1.75rem;
+  --beta-radius-pill: 9999px;
+
+  --beta-shadow-card: 0 1px 2px rgba(21, 41, 30, 0.04), 0 12px 32px -12px rgba(21, 41, 30, 0.12);
+  --beta-shadow-float: 0 24px 60px -18px rgba(14, 34, 52, 0.32);
+  --beta-max-width: 1220px;
 }

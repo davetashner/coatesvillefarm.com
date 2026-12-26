@@ -6,7 +6,7 @@ import tseslint from '@typescript-eslint/eslint-plugin'
 import tsparser from '@typescript-eslint/parser'
 
 export default [
-  { ignores: ['dist'] },
+  { ignores: ['**/dist', '**/cdk.out', '**/coverage'] },
   {
     files: ['**/*.{ts,tsx}'],
     languageOptions: {
@@ -28,6 +28,7 @@ export default [
       ...js.configs.recommended.rules,
       ...reactHooks.configs.recommended.rules,
       '@typescript-eslint/no-unused-vars': ['error', { varsIgnorePattern: '^_' }],
+      'no-undef': 'off',
       'no-unused-vars': 'off',
       'react-refresh/only-export-components': [
         'warn',
@@ -58,6 +59,16 @@ export default [
         'warn',
         { allowConstantExport: true },
       ],
+    },
+  },
+  {
+    files: ['__mocks__/**/*.js'],
+    languageOptions: {
+      globals: globals.node,
+      sourceType: 'commonjs',
+      parserOptions: {
+        sourceType: 'commonjs',
+      },
     },
   },
 ]

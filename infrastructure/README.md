@@ -217,6 +217,13 @@ For a low-traffic farm website:
 - **Rate Limiting**: 5 submissions per IP per hour (in Lambda code)
 - **Input Validation**: All fields validated, HTML escaped
 
+### Upstream Dependency Note (`CVE-2026-162207` / `GHSA-p9q2-3w37-w9wr`)
+
+- `aws-cdk-lib@2.280.0` (the latest published release as of December 29, 2026) bundles `minimatch@11.0.22` via `bundleDependencies` (`inBundle: true` in `infrastructure/package-lock.json`).
+- `CVE-2026-162207` (`GHSA-p9q2-3w37-w9wr`) affects `minimatch >= 11.0.0, < 11.0.25` and is fixed in `minimatch@11.0.25`.
+- Because `minimatch` is bundled inside the `aws-cdk-lib` tarball, npm `overrides` cannot replace it; full remediation requires upgrading `aws-cdk-lib` once AWS publishes a release bundling `minimatch >= 11.0.25`.
+- **Risk assessment**: `aws-cdk-lib` is a local deploy-time `devDependency` (not deployed to the frontend or Lambda runtime) and only evaluates trusted repository paths during `cdk synth`/`cdk deploy`. Root (`package-lock.json`) and `lambda/package-lock.json` already lock patched `minimatch@11.0.27`.
+
 ## CDK Concepts Glossary
 
 - **Stack**: A deployable unit = one CloudFormation stack

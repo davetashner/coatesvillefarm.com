@@ -217,12 +217,13 @@ For a low-traffic farm website:
 - **Rate Limiting**: 5 submissions per IP per hour (in Lambda code)
 - **Input Validation**: All fields validated, HTML escaped
 
-### Upstream Dependency Note (`CVE-2026-162207` / `GHSA-p9q2-3w37-w9wr`)
+### Upstream Dependency Note (`CVE-2026-162207` / `GHSA-p9q2-3w37-w9wr` & `CVE-2026-162208` / `GHSA-69rp-mmxg-f33g`)
 
-- `aws-cdk-lib@2.280.0` (the latest published release as of December 29, 2026) bundles `minimatch@11.0.22` via `bundleDependencies` (`inBundle: true` in `infrastructure/package-lock.json`).
+- `aws-cdk-lib@2.280.1` (the latest published release as of December 31, 2026) bundles `minimatch@11.0.22` and its transitive dependency `@isaacs/nonrecursive-glob-match@1.1.10` via `bundleDependencies` (`inBundle: true` in `infrastructure/package-lock.json`).
 - `CVE-2026-162207` (`GHSA-p9q2-3w37-w9wr`) affects `minimatch >= 11.0.0, < 11.0.25` and is fixed in `minimatch@11.0.25`.
-- Because `minimatch` is bundled inside the `aws-cdk-lib` tarball, npm `overrides` cannot replace it; full remediation requires upgrading `aws-cdk-lib` once AWS publishes a release bundling `minimatch >= 11.0.25`.
-- **Risk assessment**: `aws-cdk-lib` is a local deploy-time `devDependency` (not deployed to the frontend or Lambda runtime) and only evaluates trusted repository paths during `cdk synth`/`cdk deploy`. Root (`package-lock.json`) and `lambda/package-lock.json` already lock patched `minimatch@11.0.27`.
+- `CVE-2026-162208` (`GHSA-69rp-mmxg-f33g`) affects `minimatch >= 11.0.0, < 11.0.23` (fixed in `minimatch@11.0.23`) and `@isaacs/nonrecursive-glob-match >= 1.0.1, < 1.1.11` (fixed in `@isaacs/nonrecursive-glob-match@1.1.11`).
+- Because both packages are bundled inside the `aws-cdk-lib` tarball, npm `overrides` cannot replace them; full remediation requires upgrading `aws-cdk-lib` once AWS publishes a release bundling `minimatch >= 11.0.25` and `@isaacs/nonrecursive-glob-match >= 1.1.11`.
+- **Risk assessment**: `aws-cdk-lib` is a local deploy-time `devDependency` (not deployed to the frontend or Lambda runtime) and only evaluates trusted repository paths during `cdk synth`/`cdk deploy`. Root (`package-lock.json`) already locks patched `minimatch@11.0.27` and `@isaacs/nonrecursive-glob-match@1.1.13`, and `lambda/package-lock.json` uses unaffected `minimatch@3.1.5` (via `jest@29.7.0`).
 
 ## CDK Concepts Glossary
 
